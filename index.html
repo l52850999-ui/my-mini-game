@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猜詞一把罩｜成語猜謎搶答遊戲</title>
+  <style>
+    :root {
+      --bg: #f4f7ec;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --green: #689f38;
+      --green-dark: #4b7a22;
+      --yellow: #facc15;
+      --amber: #f59e0b;
+      --team-a: #2563eb;
+      --team-a-bg: #eff6ff;
+      --team-b: #e11d48;
+      --team-b-bg: #fff1f2;
+      --border: #cbd5e1;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top right, #fef9c3 0%, var(--bg) 45%, #e7f0d8 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 2px solid #d9e7c2;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--green), #8bc34a);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #365314;
+      margin: 0;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-sm:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-sm.active {
+      background: #ecfccb;
+      border-color: var(--green);
+      color: #365314;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .scoreboard.solo-mode {
+      grid-template-columns: 1fr auto;
+    }
+
+    .team-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2.5px solid transparent;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .team-card.team-a {
+      border-color: #bfdbfe;
+      background: linear-gradient(135deg, #ffffff, var(--team-a-bg));
+    }
+
+    .team-card.team-b {
+      border-color: #fecdd3;
+      background: linear-gradient(135deg, #ffffff, var(--team-b-bg));
+    }
+
+    .team-card.locked-a {
+      border-color: var(--team-a);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .team-card.locked-b {
+      border-color: var(--team-b);
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .team-name {
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .team-key {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--muted);
+    }
+
+    .team-score {
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .team-a .team-score { color: var(--team-a); }
+    .team-b .team-score { color: var(--team-b); }
+
+    .progress-pill {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #d9e7c2;
+      min-width: 96px;
+    }
+
+    .progress-num {
+      font-size: 18px;
+      font-weight: 900;
+      color: #365314;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Main Stage */
+    .stage-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 3px solid #d9e7c2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    .puzzle-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .q-badge {
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .timer-badge {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-badge.visible {
+      display: inline-flex;
+    }
+
+    .timer-badge.urgent {
+      background: #fee2e2;
+      color: #b91c1c;
+      animation: pulse 0.7s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    /* Puzzle SVG Frame */
+    .puzzle-frame {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      background: #f8faf5;
+      border: 3px solid #4d7c0f;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .puzzle-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Hint & Answer Box */
+    .hint-box {
+      width: 100%;
+      max-width: 560px;
+      background: #fefce8;
+      border: 1.5px dashed #eab308;
+      color: #854d0e;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    .answer-box {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border: 2px solid #22c55e;
+      border-radius: 16px;
+      padding: 14px 18px;
+      text-align: center;
+      display: none;
+      animation: popIn 0.22s ease-out;
+    }
+
+    .answer-box.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .answer-idiom {
+      font-size: 30px;
+      font-weight: 900;
+      color: #14532d;
+      letter-spacing: 4px;
+      margin-bottom: 6px;
+    }
+
+    .answer-desc {
+      font-size: 15px;
+      color: #166534;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* Buzzers & Action Controls */
+    .buzzer-grid {
+      width: 100%;
+      max-width: 580px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .buzzer-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 14px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .buzzer-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .buzzer-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .buzzer-a {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    }
+
+    .buzzer-b {
+      background: linear-gradient(180deg, #f43f5e, #be123c);
+    }
+
+    .buzzer-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* Judge Panel (after someone buzzes) */
+    .judge-panel {
+      width: 100%;
+      max-width: 580px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .judge-panel.visible {
+      display: flex;
+    }
+
+    .judge-status {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .judge-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-judge {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-judge:active { transform: scale(0.97); }
+    .btn-correct { background: #16a34a; color: #fff; }
+    .btn-wrong { background: #dc2626; color: #fff; }
+    .btn-cancel { background: #e2e8f0; color: #334155; }
+
+    /* Solo Input */
+    .solo-panel {
+      width: 100%;
+      max-width: 520px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .solo-panel.visible {
+      display: flex;
+    }
+
+    .solo-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .solo-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 17px;
+      font-weight: 700;
+      outline: none;
+      text-align: center;
+      letter-spacing: 3px;
+    }
+
+    .solo-input:focus {
+      border-color: var(--green);
+    }
+
+    .btn-submit {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 20px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .solo-feedback {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    /* Footer Nav */
+    .stage-footer {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1.5px solid #e2e8f0;
+    }
+
+    .btn-nav {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: #334155;
+      transition: background 0.15s ease;
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--green-dark);
+    }
+
+    .btn-reveal {
+      background: #fef08a;
+      color: #854d0e;
+    }
+
+    .btn-reveal:hover {
+      background: #fde047;
+    }
+
+    /* Summary Screen */
+    .summary-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 24px 12px;
+    }
+
+    .summary-screen.visible {
+      display: flex;
+    }
+
+    .trophy {
+      font-size: 56px;
+    }
+
+    .summary-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: #365314;
+      margin: 0;
+    }
+
+    .summary-scores {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 24px;
+      min-width: 150px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .list-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      text-align: left;
+      background: #fff;
+    }
+
+    .list-item:hover {
+      border-color: var(--green);
+      background: #f7fee7;
+    }
+
+    .list-item-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    .list-item-idiom {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 600px) {
+      .scoreboard {
+        grid-template-columns: 1fr 1fr;
+      }
+      .progress-pill {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        gap: 8px;
+        padding: 6px 12px;
+      }
+      .buzzer-btn {
+        font-size: 16px;
+        padding: 14px 10px;
+      }
+      .answer-idiom {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">南一國語</span>
+        <h1 class="brand-title">猜詞一把罩｜搶答版</h1>
+      </div>
+      <div class="controls-row">
+        <button id="btnMode" class="btn-sm active" type="button">👥 雙隊搶答</button>
+        <button id="btnOrder" class="btn-sm" type="button">🔀 順序：依序</button>
+        <button id="btnSound" class="btn-sm active" type="button">🔊 音效開</button>
+        <button id="btnBank" class="btn-sm" type="button">📋 25 題一覽</button>
+        <button id="btnReset" class="btn-sm" type="button">🔄 重玩</button>
+      </div>
+    </header>
+
+    <section id="scoreboard" class="scoreboard">
+      <div id="cardA" class="team-card team-a">
+        <div>
+          <div class="team-name">🔵 A 隊 <span class="team-key">鍵盤 A</span></div>
+        </div>
+        <div id="scoreA" class="team-score">0</div>
+      </div>
+
+      <div class="progress-pill">
+        <div id="progressNum" class="progress-num">1 / 25</div>
+        <div class="progress-label">目前題數</div>
+      </div>
+
+      <div id="cardB" class="team-card team-b">
+        <div>
+          <div class="team-name">🔴 B 隊 <span class="team-key">鍵盤 L</span></div>
+        </div>
+        <div id="scoreB" class="team-score">0</div>
+      </div>
+    </section>
+
+    <main class="stage-card">
+      <div id="gameView" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <div class="puzzle-header">
+          <span id="qBadge" class="q-badge">第 1 題</span>
+          <span id="timerBadge" class="timer-badge">⏱ 剩餘 <span id="timerSec">10</span> 秒</span>
+        </div>
+
+        <div id="puzzleFrame" class="puzzle-frame" aria-label="成語猜謎圖卡"></div>
+
+        <div id="hintBox" class="hint-box"></div>
+
+        <div id="answerBox" class="answer-box">
+          <div id="answerIdiom" class="answer-idiom"></div>
+          <div id="answerDesc" class="answer-desc"></div>
+        </div>
+
+        <!-- Two-Team Buzzer -->
+        <div id="buzzerGrid" class="buzzer-grid">
+          <button id="buzzA" class="buzzer-btn buzzer-a" type="button">
+            <span>🔵 A 隊搶答！</span>
+            <span class="buzzer-sub">按鍵盤 A 或點擊搶答</span>
+          </button>
+          <button id="buzzB" class="buzzer-btn buzzer-b" type="button">
+            <span>🔴 B 隊搶答！</span>
+            <span class="buzzer-sub">按鍵盤 L 或點擊搶答</span>
+          </button>
+        </div>
+
+        <!-- Judge Panel -->
+        <div id="judgePanel" class="judge-panel">
+          <div id="judgeStatus" class="judge-status"></div>
+          <div class="judge-actions">
+            <button id="btnCorrect" class="btn-judge btn-correct" type="button">✅ 答對 (+10 分)</button>
+            <button id="btnWrong" class="btn-judge btn-wrong" type="button">❌ 答錯 (-5 分)</button>
+            <button id="btnCancelBuzz" class="btn-judge btn-cancel" type="button">↩️ 取消重搶</button>
+          </div>
+        </div>
+
+        <!-- Solo Mode Input -->
+        <div id="soloPanel" class="solo-panel">
+          <div class="solo-input-row">
+            <input id="soloInput" class="solo-input" type="text" maxlength="8" placeholder="輸入四字成語搶答..." autocomplete="off" />
+            <button id="btnSoloSubmit" class="btn-submit" type="button">送出</button>
+          </div>
+          <div id="soloFeedback" class="solo-feedback"></div>
+        </div>
+
+        <div class="stage-footer">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnPrev" class="btn-nav" type="button">⬅ 上一題</button>
+            <button id="btnHint" class="btn-nav" type="button">💡 提示</button>
+            <button id="btnReveal" class="btn-nav btn-reveal" type="button">👀 揭曉答案 (空白鍵)</button>
+          </div>
+          <button id="btnNext" class="btn-nav btn-primary" type="button">下一題 ➡</button>
+        </div>
+      </div>
+
+      <!-- Summary View -->
+      <div id="summaryScreen" class="summary-screen">
+        <div class="trophy">🏆</div>
+        <h2 id="summaryTitle" class="summary-title">全部 25 題挑戰完成！</h2>
+        <div id="summaryScores" class="summary-scores"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button id="btnPlayAgain" class="btn-nav btn-primary" type="button">🔄 再玩一輪</button>
+          <button id="btnPlayShuffle" class="btn-nav btn-reveal" type="button">🔀 隨機洗牌再戰</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Question Bank Modal -->
+  <div id="bankModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bankTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="bankTitle">成語題庫一覽（共 25 題，點擊跳題）</h2>
+        <button id="btnCloseBank" class="btn-sm" type="button">✕ 關閉</button>
+      </div>
+      <div id="bankList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const PUZZLES = [
+      {
+        id: 1,
+        idiom: "一刀兩斷",
+        desc: "比喻斷絕關係。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="128" y="64" font-size="38" font-weight="900" fill="#1e293b">斷</text>
+          <text x="36" y="152" font-size="38" font-weight="900" fill="#1e293b">斷</text>
+          <g transform="translate(88,104) rotate(36)">
+            <rect x="-78" y="-26" width="96" height="44" rx="5" fill="#94a3b8" stroke="#1e293b" stroke-width="4"/>
+            <rect x="-78" y="8" width="96" height="10" fill="#cbd5e1"/>
+            <rect x="18" y="-12" width="54" height="18" rx="6" fill="#7c2d12" stroke="#1e293b" stroke-width="4"/>
+            <circle cx="36" cy="-3" r="2.5" fill="#cbd5e1"/>
+            <circle cx="56" cy="-3" r="2.5" fill="#cbd5e1"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 2,
+        idiom: "杯水車薪",
+        desc: "比喻力量微小，無濟於事。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <!-- Cup -->
+          <polygon points="78,26 122,26 116,84 84,84" fill="#e2e8f0" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="81,46 119,46 115,82 85,82" fill="#0ea5e9"/>
+          <ellipse cx="100" cy="46" rx="19" ry="4" fill="#38bdf8"/>
+          <!-- Car -->
+          <path d="M48,118 L66,86 L134,86 L152,118 L166,122 L166,154 L34,154 L34,122 Z" fill="#ffffff" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+          <text x="100" y="136" text-anchor="middle" font-size="38" font-weight="900" fill="#1e293b">薪</text>
+          <circle cx="62" cy="156" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>
+          <circle cx="62" cy="156" r="6" fill="#1e293b"/>
+          <circle cx="138" cy="156" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>
+          <circle cx="138" cy="156" r="6" fill="#1e293b"/>
+        </svg>`
+      },
+      {
+        id: 3,
+        idiom: "大驚小怪",
+        desc: "為些許小事而過分聲張、驚怪。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="86" y="122" text-anchor="middle" font-size="112" font-weight="900" fill="#1e293b">驚</text>
+          <text x="162" y="168" text-anchor="middle" font-size="26" font-weight="900" fill="#1e293b">怪</text>
+        </svg>`
+      },
+      {
+        id: 4,
+        idiom: "錦上添花",
+        desc: "比喻使原已美好的事物更加美好。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <g transform="translate(56,42)">
+            ${[0, 44, 88].map(dx => `
+              <g transform="translate(${dx},0)">
+                <circle cx="0" cy="-11" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="10" cy="-3" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="6" cy="9" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="-6" cy="9" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="-10" cy="-3" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="0" cy="0" r="6" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+              </g>
+            `).join("")}
+          </g>
+          <text x="100" y="156" text-anchor="middle" font-size="104" font-weight="900" fill="#1e293b">錦</text>
+        </svg>`
+      },
+      {
+        id: 5,
+        idiom: "南橘北枳",
+        desc: "比喻事物會因環境條件不同而產生變異。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <line x1="100" y1="36" x2="100" y2="164" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+          <polyline points="84,54 100,34 116,54" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="48" y1="100" x2="152" y2="100" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+          <text x="78" y="42" text-anchor="end" font-size="24" font-weight="900" fill="#1e293b">N</text>
+          <text x="122" y="42" font-size="30" font-weight="900" fill="#1e293b">枳</text>
+          <text x="78" y="176" text-anchor="end" font-size="24" font-weight="900" fill="#1e293b">S</text>
+          <text x="122" y="176" font-size="30" font-weight="900" fill="#1e293b">橘</text>
+        </svg>`
+      },
+      {
+        id: 6,
+        idiom: "名落孫山",
+        desc: "比喻考試落榜。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <path d="M20,164 L66,68 L104,132 L134,76 L184,164" fill="#ffffff" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+          <text x="126" y="138" text-anchor="middle" font-size="36" font-weight="900" fill="#1e293b">孫</text>
+          <g transform="translate(22,58) rotate(-25)">
+            <text x="0" y="0" font-size="34" font-weight="900" fill="#1e293b">名</text>
+          </g>
+          <path d="M52,42 Q76,34 84,56" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M60,34 Q82,28 88,46" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 7,
+        idiom: "如日中天",
+        desc: "比喻事物正發展到十分興盛的地步。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          ${Array.from({length: 12}).map((_, i) => {
+            const ang = i * 30;
+            return `<polygon points="94,26 106,26 100,10" fill="#f97316" transform="rotate(${ang} 100 100)"/>`;
+          }).join("")}
+          <circle cx="100" cy="100" r="64" fill="#fbbf24" stroke="#f59e0b" stroke-width="4"/>
+          <text x="100" y="118" text-anchor="middle" font-size="52" font-weight="900" fill="#1e293b">天</text>
+        </svg>`
+      },
+      {
+        id: 8,
+        idiom: "事半功倍",
+        desc: "花費的精神、勞力少而成效大。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <defs>
+            <clipPath id="leftHalf"><rect x="10" y="20" width="66" height="160"/></clipPath>
+            <clipPath id="rightHalf"><rect x="76" y="20" width="66" height="160"/></clipPath>
+          </defs>
+          <text x="76" y="138" text-anchor="middle" font-size="112" font-weight="900" fill="#1e293b" clip-path="url(#leftHalf)">事</text>
+          <text x="76" y="138" text-anchor="middle" font-size="112" font-weight="900" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" clip-path="url(#rightHalf)">事</text>
+          <line x1="76" y1="36" x2="76" y2="164" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="156" y="92" text-anchor="middle" font-size="44" font-weight="900" fill="#1e293b">功</text>
+          <text x="156" y="150" text-anchor="middle" font-size="44" font-weight="900" fill="#1e293b">功</text>
+        </svg>`
+      },
+      {
+        id: 9,
+        idiom: "一針見血",
+        desc: "比喻議論透徹而中肯。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="64" y="132" text-anchor="middle" font-size="94" font-weight="900" fill="#1e293b">針</text>
+          <path d="M128,86 C140,62 162,46 168,54 C174,62 152,88 128,86 Z" fill="#991b1b"/>
+          <path d="M132,108 C154,98 176,100 176,110 C176,120 152,120 132,108 Z" fill="#991b1b"/>
+          <path d="M126,128 C148,132 166,146 160,154 C154,162 134,146 126,128 Z" fill="#991b1b"/>
+        </svg>`
+      },
+      {
+        id: 10,
+        idiom: "百步穿楊",
+        desc: "比喻射箭技術或槍法非常準確。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="112" y="134" text-anchor="middle" font-size="94" font-weight="900" fill="#1e293b">楊</text>
+          <text x="26" y="176" font-size="14" font-weight="800" fill="#1e293b">...</text>
+          <text x="44" y="160" font-size="22" font-weight="800" fill="#1e293b">步</text>
+          <text x="66" y="140" font-size="22" font-weight="800" fill="#1e293b">步</text>
+          <text x="150" y="64" font-size="22" font-weight="800" fill="#1e293b">步</text>
+          <text x="172" y="44" font-size="20" font-weight="800" fill="#1e293b">步</text>
+        </svg>`
+      },
+      {
+        id: 11,
+        idiom: "開門見山",
+        desc: "比喻說話或寫文章直截了當，不拐彎抹角。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <!-- Mountain inside -->
+          <rect x="48" y="42" width="104" height="118" fill="#e0f2fe" stroke="#1e293b" stroke-width="3"/>
+          <polygon points="50,158 84,102 104,126 126,88 150,158" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Left Door -->
+          <polygon points="26,30 68,48 68,162 26,178" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="34" y="54" width="24" height="36" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <rect x="34" y="106" width="24" height="42" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <!-- Right Door -->
+          <polygon points="174,30 132,48 132,162 174,178" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="142" y="54" width="24" height="36" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <rect x="142" y="106" width="24" height="42" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        id: 12,
+        idiom: "隔岸觀火",
+        desc: "比喻事不干己，便置身事外，袖手旁觀。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <!-- Fire -->
+          <path d="M44,136 C24,136 20,114 30,98 C34,106 38,104 40,94 C46,78 46,66 46,66 C60,76 66,94 64,106 C68,100 70,92 70,92 C78,108 72,136 44,136 Z" fill="#dc2626"/>
+          <path d="M46,134 C36,134 34,120 40,112 C44,116 46,104 48,100 C54,108 58,120 54,134 Z" fill="#facc15"/>
+          <!-- Character -->
+          <text x="104" y="122" text-anchor="middle" font-size="44" font-weight="900" fill="#1e293b">岸</text>
+          <!-- Eyes -->
+          <ellipse cx="148" cy="108" rx="12" ry="18" fill="#fff" stroke="#1e293b" stroke-width="4"/>
+          <circle cx="143" cy="108" r="6" fill="#1e293b"/>
+          <ellipse cx="170" cy="108" rx="12" ry="18" fill="#fff" stroke="#1e293b" stroke-width="4"/>
+          <circle cx="165" cy="108" r="6" fill="#1e293b"/>
+        </svg>`
+      },
+      {
+        id: 13,
+        idiom: "落井下石",
+        desc: "比喻乘人危難時加以陷害。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <polygon points="104,174 128,88 184,74 184,174" fill="#64748b" stroke="#1e293b" stroke-width="3"/>
+          <text x="54" y="156" text-anchor="middle" font-size="68" font-weight="900" fill="#1e293b">井</text>
+          <polygon points="62,56 80,44 98,52 94,72 74,78 58,68" fill="#475569" stroke="#1e293b" stroke-width="3"/>
+          <path d="M88,36 Q106,26 116,40" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M94,28 Q114,20 124,34" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 14,
+        idiom: "井底之蛙",
+        desc: "比喻見識淺薄的人。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="100" y="96" text-anchor="middle" font-size="88" font-weight="900" fill="#1e293b">井</text>
+          <ellipse cx="100" cy="176" rx="44" ry="8" fill="#cbd5e1"/>
+          <!-- Frog -->
+          <ellipse cx="100" cy="150" rx="22" ry="20" fill="#4d7c0f" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="100" cy="154" rx="14" ry="12" fill="#bef264"/>
+          <circle cx="88" cy="132" r="7" fill="#4d7c0f" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="112" cy="132" r="7" fill="#4d7c0f" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="88" cy="132" r="3.5" fill="#fff"/>
+          <circle cx="112" cy="132" r="3.5" fill="#fff"/>
+          <circle cx="88" cy="132" r="1.8" fill="#1e293b"/>
+          <circle cx="112" cy="132" r="1.8" fill="#1e293b"/>
+          <path d="M88,142 Q100,148 112,142" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M78,162 Q68,172 82,172" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M122,162 Q132,172 118,172" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 15,
+        idiom: "禍從口出",
+        desc: "禍害多因說話不謹慎而引起。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <path d="M100,28 C148,28 164,66 164,100 C164,142 140,174 100,174 C60,174 36,142 36,100 C36,66 52,28 100,28 Z" fill="#dc2626" stroke="#1e293b" stroke-width="4"/>
+          <ellipse cx="100" cy="100" rx="44" ry="52" fill="#450a0a" stroke="#1e293b" stroke-width="3"/>
+          <path d="M68,62 Q100,48 132,62" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <path d="M70,138 Q100,152 130,138" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="100" y="114" text-anchor="middle" font-size="42" font-weight="900" fill="#f8fafc">禍</text>
+        </svg>`
+      },
+      {
+        id: 16,
+        idiom: "五花八門",
+        desc: "比喻花樣繁多、變化多端。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <g transform="translate(36,50)">
+            ${[0, 32, 64, 96, 128].map(dx => `
+              <g transform="translate(${dx},0) scale(0.75)">
+                <circle cx="0" cy="-11" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="10" cy="-3" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="6" cy="9" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="-6" cy="9" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="-10" cy="-3" r="7" fill="#fb923c" stroke="#1e293b" stroke-width="2.5"/>
+                <circle cx="0" cy="0" r="6" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+              </g>
+            `).join("")}
+          </g>
+          <text x="100" y="106" text-anchor="middle" font-size="34" font-weight="900" fill="#1e293b" letter-spacing="4">門門門</text>
+          <text x="100" y="152" text-anchor="middle" font-size="34" font-weight="900" fill="#1e293b" letter-spacing="2">門門門門門</text>
+        </svg>`
+      },
+      {
+        id: 17,
+        idiom: "撥雲見日",
+        desc: "比喻除去障礙，重見光明。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="64" y="120" text-anchor="middle" font-size="78" font-weight="900" fill="#1e293b">日</text>
+          <path d="M84,78 C74,78 68,68 74,58 C78,44 96,40 108,48 C118,36 142,40 146,56 C158,58 162,76 148,84 L84,84 Z" fill="#bae6fd" stroke="#1e293b" stroke-width="3"/>
+          <path d="M58,154 C42,154 36,136 48,124 C52,108 74,104 88,114 C102,100 128,106 132,126 C146,130 148,150 132,156 L58,154 Z" fill="#bae6fd" stroke="#1e293b" stroke-width="3"/>
+          <!-- Hand -->
+          <path d="M174,132 L134,132 C126,132 122,140 130,144 L148,148 C154,152 162,150 174,148 Z" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: 18,
+        idiom: "杯弓蛇影",
+        desc: "形容沒將事情弄清楚就暗自驚慌害怕。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <polygon points="34,42 104,42 92,156 46,156" fill="#fff" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>
+          <text x="69" y="120" text-anchor="middle" font-size="60" font-weight="900" fill="#1e293b">弓</text>
+          <path d="M148,40 C166,46 168,64 146,72 C124,80 126,96 148,104 C170,112 168,132 142,140 C122,146 116,158 106,166" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="144" cy="40" r="6" fill="#1e293b"/>
+        </svg>`
+      },
+      {
+        id: 19,
+        idiom: "螳臂當車",
+        desc: "比喻不自量力。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="48" y="88" text-anchor="middle" font-size="36" font-weight="900" fill="#1e293b">螳</text>
+          <text x="122" y="148" text-anchor="middle" font-size="94" font-weight="900" fill="#1e293b">車</text>
+          <!-- Mantis Arm -->
+          <path d="M74,64 L120,38 L158,64 L144,68 L118,52 L82,74 Z" fill="#16a34a" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 20,
+        idiom: "沉魚落雁",
+        desc: "形容女子的容貌美麗。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <rect x="0" y="96" width="200" height="104" fill="#bae6fd"/>
+          <text x="132" y="76" text-anchor="middle" font-size="58" font-weight="900" fill="#1e293b">雁</text>
+          <path d="M162,24 Q170,40 166,52" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M170,28 Q176,42 172,54" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Fish -->
+          <g transform="translate(106,154) rotate(25)">
+            <ellipse cx="0" cy="0" rx="16" ry="10" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="14,0 26,-9 24,9" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="-7" cy="-2" r="2.5" fill="#fff"/>
+            <circle cx="-7" cy="-2" r="1.2" fill="#1e293b"/>
+          </g>
+          <path d="M68,120 Q80,136 90,140" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 21,
+        idiom: "空穴來風",
+        desc: "比喻為流言乘隙而入。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="100" y="114" text-anchor="middle" font-size="98" font-weight="900" fill="none" stroke="#1e293b" stroke-width="4">穴</text>
+          <path d="M56,156 Q82,156 88,144 Q92,134 80,134 Q72,134 74,142" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M50,166 Q94,166 102,150 Q106,138 96,136" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M108,156 Q134,156 140,144 Q144,134 132,134 Q124,134 126,142" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M102,166 Q146,166 154,150 Q158,138 148,136" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 22,
+        idiom: "鏡花水月",
+        desc: "比喻空幻不實在。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <path d="M0,126 Q50,114 100,126 T200,126 L200,200 L0,200 Z" fill="#bae6fd"/>
+          <!-- Mirror -->
+          <rect x="64" y="132" width="14" height="44" rx="7" fill="#e7cfa0" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="71" cy="84" rx="38" ry="50" fill="#e7cfa0" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="71" cy="84" rx="30" ry="42" fill="#e0f2fe" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="71" y="98" text-anchor="middle" font-size="38" font-weight="900" fill="#1e293b">花</text>
+          <!-- Moon -->
+          <path d="M148,96 C132,102 124,120 132,136 C140,152 162,154 174,142 C158,144 146,136 144,122 C142,110 144,102 148,96 Z" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: 23,
+        idiom: "焚琴煮鶴",
+        desc: "比喻庸俗無知的人所做的殺風景、沒情調的事。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <!-- Steam -->
+          <path d="M62,48 Q56,36 64,26" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M138,48 Q132,36 140,26" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <!-- Pot -->
+          <path d="M46,66 L154,66 L146,128 C144,140 132,146 100,146 C68,146 56,140 54,128 Z" fill="#475569" stroke="#1e293b" stroke-width="4"/>
+          <path d="M46,78 C32,78 32,96 46,96" fill="none" stroke="#1e293b" stroke-width="4"/>
+          <path d="M154,78 C168,78 168,96 154,96" fill="none" stroke="#1e293b" stroke-width="4"/>
+          <text x="100" y="64" text-anchor="middle" font-size="52" font-weight="900" fill="#1e293b">鶴</text>
+          <!-- Fire -->
+          <path d="M44,174 C36,154 48,136 58,148 C62,130 76,124 84,144 C94,126 112,126 118,144 C128,128 142,132 144,148 C154,136 164,154 156,174 Z" fill="#dc2626"/>
+          <text x="136" y="166" text-anchor="middle" font-size="44" font-weight="900" fill="#1e293b">琴</text>
+        </svg>`
+      },
+      {
+        id: 24,
+        idiom: "伯仲之間",
+        desc: "比喻程度相當，不相上下。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <circle cx="100" cy="100" r="32" fill="#f59e0b" opacity="0.75"/>
+          <circle cx="100" cy="100" r="14" fill="#f8faf5"/>
+          <text x="58" y="88" text-anchor="middle" font-size="58" font-weight="900" fill="#1e293b">伯</text>
+          <text x="142" y="156" text-anchor="middle" font-size="58" font-weight="900" fill="#1e293b">仲</text>
+        </svg>`
+      },
+      {
+        id: 25,
+        idiom: "春風化雨",
+        desc: "比喻師長和藹親切的教育。",
+        svg: `<svg viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="#f8faf5"/>
+          <text x="68" y="106" text-anchor="middle" font-size="76" font-weight="900" fill="#1e293b">春</text>
+          <path d="M36,144 Q62,144 68,132 Q72,122 60,122 Q52,122 54,130" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M30,154 Q74,154 82,138 Q86,126 76,124" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Cloud & Rain -->
+          <path d="M114,126 C102,126 98,112 108,104 C112,90 132,86 144,96 C154,88 172,96 172,110 C180,114 176,128 164,128 L114,126 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+          ${[114, 128, 142, 156].map((x, idx) => `
+            <line x1="${x}" y1="134" x2="${x - 4}" y2="146" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+            <line x1="${x + 4}" y1="152" x2="${x}" y2="164" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          `).join("")}
+        </svg>`
+      }
+    ];
+
+    const state = {
+      mode: "versus", // "versus" | "solo"
+      shuffled: false,
+      sound: true,
+      order: PUZZLES.map((_, i) => i),
+      idx: 0,
+      scoreA: 0,
+      scoreB: 0,
+      scoreSolo: 0,
+      buzzedTeam: null, // "A" | "B" | null
+      revealed: false,
+      hintLevel: 0,
+      timerId: null,
+      timeLeft: 10
+    };
+
+    // Audio Synthesizer
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "buzz") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.07);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    const el = {
+      btnMode: document.getElementById("btnMode"),
+      btnOrder: document.getElementById("btnOrder"),
+      btnSound: document.getElementById("btnSound"),
+      btnBank: document.getElementById("btnBank"),
+      btnReset: document.getElementById("btnReset"),
+      scoreboard: document.getElementById("scoreboard"),
+      cardA: document.getElementById("cardA"),
+      cardB: document.getElementById("cardB"),
+      scoreA: document.getElementById("scoreA"),
+      scoreB: document.getElementById("scoreB"),
+      progressNum: document.getElementById("progressNum"),
+      qBadge: document.getElementById("qBadge"),
+      timerBadge: document.getElementById("timerBadge"),
+      timerSec: document.getElementById("timerSec"),
+      puzzleFrame: document.getElementById("puzzleFrame"),
+      hintBox: document.getElementById("hintBox"),
+      answerBox: document.getElementById("answerBox"),
+      answerIdiom: document.getElementById("answerIdiom"),
+      answerDesc: document.getElementById("answerDesc"),
+      buzzerGrid: document.getElementById("buzzerGrid"),
+      buzzA: document.getElementById("buzzA"),
+      buzzB: document.getElementById("buzzB"),
+      judgePanel: document.getElementById("judgePanel"),
+      judgeStatus: document.getElementById("judgeStatus"),
+      btnCorrect: document.getElementById("btnCorrect"),
+      btnWrong: document.getElementById("btnWrong"),
+      btnCancelBuzz: document.getElementById("btnCancelBuzz"),
+      soloPanel: document.getElementById("soloPanel"),
+      soloInput: document.getElementById("soloInput"),
+      btnSoloSubmit: document.getElementById("btnSoloSubmit"),
+      soloFeedback: document.getElementById("soloFeedback"),
+      btnPrev: document.getElementById("btnPrev"),
+      btnHint: document.getElementById("btnHint"),
+      btnReveal: document.getElementById("btnReveal"),
+      btnNext: document.getElementById("btnNext"),
+      gameView: document.getElementById("gameView"),
+      summaryScreen: document.getElementById("summaryScreen"),
+      summaryTitle: document.getElementById("summaryTitle"),
+      summaryScores: document.getElementById("summaryScores"),
+      btnPlayAgain: document.getElementById("btnPlayAgain"),
+      btnPlayShuffle: document.getElementById("btnPlayShuffle"),
+      bankModal: document.getElementById("bankModal"),
+      bankList: document.getElementById("bankList"),
+      btnCloseBank: document.getElementById("btnCloseBank")
+    };
+
+    function currentPuzzle() {
+      return PUZZLES[state.order[state.idx]];
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      el.timerBadge.classList.remove("visible", "urgent");
+    }
+
+    function startBuzzTimer() {
+      stopTimer();
+      state.timeLeft = 10;
+      el.timerSec.textContent = state.timeLeft;
+      el.timerBadge.classList.add("visible");
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        el.timerSec.textContent = state.timeLeft;
+        if (state.timeLeft <= 3) el.timerBadge.classList.add("urgent");
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          playTone("wrong");
+          el.judgeStatus.textContent = `⏰ ${state.buzzedTeam === "A" ? "🔵 A 隊" : "🔴 B 隊"} 超時未答！`;
+        }
+      }, 1000);
+    }
+
+    function render() {
+      const finished = state.idx >= state.order.length;
+      el.gameView.style.display = finished ? "none" : "flex";
+      el.summaryScreen.classList.toggle("visible", finished);
+
+      if (finished) {
+        stopTimer();
+        renderSummary();
+        return;
+      }
+
+      const p = currentPuzzle();
+      el.progressNum.textContent = `${state.idx + 1} / ${state.order.length}`;
+      el.qBadge.textContent = `海報第 ${p.id} 題`;
+      el.puzzleFrame.innerHTML = p.svg;
+
+      // Scoreboard
+      if (state.mode === "versus") {
+        el.scoreboard.classList.remove("solo-mode");
+        el.cardB.style.display = "flex";
+        el.cardA.querySelector(".team-name").innerHTML = '🔵 A 隊 <span class="team-key">鍵盤 A</span>';
+        el.scoreA.textContent = state.scoreA;
+        el.scoreB.textContent = state.scoreB;
+      } else {
+        el.scoreboard.classList.add("solo-mode");
+        el.cardB.style.display = "none";
+        el.cardA.querySelector(".team-name").innerHTML = "⭐ 個人總分";
+        el.scoreA.textContent = state.scoreSolo;
+      }
+
+      el.cardA.classList.toggle("locked-a", state.buzzedTeam === "A");
+      el.cardB.classList.toggle("locked-b", state.buzzedTeam === "B");
+
+      // Hint
+      if (state.hintLevel === 1) {
+        el.hintBox.textContent = `提示 1：第一個字是「${p.idiom[0]}」`;
+        el.hintBox.classList.add("visible");
+      } else if (state.hintLevel >= 2) {
+        el.hintBox.textContent = `提示 2：「${p.idiom[0]}＿${p.idiom[2]}＿」｜意思：${p.desc}`;
+        el.hintBox.classList.add("visible");
+      } else {
+        el.hintBox.classList.remove("visible");
+      }
+
+      // Answer
+      el.answerIdiom.textContent = p.idiom;
+      el.answerDesc.textContent = p.desc;
+      el.answerBox.classList.toggle("visible", state.revealed);
+
+      // Mode Controls
+      if (state.mode === "versus") {
+        el.soloPanel.classList.remove("visible");
+        el.buzzerGrid.style.display = state.buzzedTeam || state.revealed ? "none" : "grid";
+        el.judgePanel.classList.toggle("visible", Boolean(state.buzzedTeam) && !state.revealed);
+        if (state.buzzedTeam) {
+          el.judgeStatus.textContent = state.buzzedTeam === "A" ? "🔵 A 隊搶到答題權！請回答：" : "🔴 B 隊搶到答題權！請回答：";
+        }
+      } else {
+        el.buzzerGrid.style.display = "none";
+        el.judgePanel.classList.remove("visible");
+        el.soloPanel.classList.toggle("visible", !state.revealed);
+      }
+
+      el.btnPrev.disabled = state.idx === 0;
+      el.btnNext.textContent = state.idx === state.order.length - 1 ? "查看總成績 🏆" : "下一題 ➡";
+    }
+
+    function renderSummary() {
+      if (state.mode === "versus") {
+        let winnerText = "雙方平手，太精彩了！";
+        if (state.scoreA > state.scoreB) winnerText = "🔵 A 隊獲勝！";
+        else if (state.scoreB > state.scoreA) winnerText = "🔴 B 隊獲勝！";
+        el.summaryTitle.textContent = winnerText;
+        el.summaryScores.innerHTML = `
+          <div class="summary-box">
+            <div style="font-weight:800; color:var(--team-a);">🔵 A 隊</div>
+            <div style="font-size:32px; font-weight:900; color:var(--team-a);">${state.scoreA} 分</div>
+          </div>
+          <div class="summary-box">
+            <div style="font-weight:800; color:var(--team-b);">🔴 B 隊</div>
+            <div style="font-size:32px; font-weight:900; color:var(--team-b);">${state.scoreB} 分</div>
+          </div>
+        `;
+      } else {
+        el.summaryTitle.textContent = "全部 25 題挑戰完成！";
+        el.summaryScores.innerHTML = `
+          <div class="summary-box">
+            <div style="font-weight:800; color:var(--team-a);">⭐ 個人總分</div>
+            <div style="font-size:32px; font-weight:900; color:var(--team-a);">${state.scoreSolo} 分</div>
+          </div>
+        `;
+      }
+    }
+
+    function triggerBuzz(team) {
+      if (state.mode !== "versus" || state.buzzedTeam || state.revealed || state.idx >= state.order.length) return;
+      state.buzzedTeam = team;
+      playTone("buzz");
+      startBuzzTimer();
+      render();
+    }
+
+    function revealAnswer() {
+      stopTimer();
+      state.revealed = true;
+      state.buzzedTeam = null;
+      render();
+    }
+
+    function goToQuestion(newIdx) {
+      stopTimer();
+      state.idx = newIdx;
+      state.buzzedTeam = null;
+      state.revealed = false;
+      state.hintLevel = 0;
+      el.soloInput.value = "";
+      el.soloFeedback.textContent = "";
+      render();
+      if (state.mode === "solo") el.soloInput.focus();
+    }
+
+    function resetGame(shuffleMode) {
+      stopTimer();
+      if (typeof shuffleMode === "boolean") state.shuffled = shuffleMode;
+      const arr = PUZZLES.map((_, i) => i);
+      if (state.shuffled) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+      state.order = arr;
+      state.scoreA = 0;
+      state.scoreB = 0;
+      state.scoreSolo = 0;
+      el.btnOrder.textContent = state.shuffled ? "🔀 順序：隨機" : "🔀 順序：依序";
+      el.btnOrder.classList.toggle("active", state.shuffled);
+      goToQuestion(0);
+    }
+
+    // Event Listeners
+    el.buzzA.addEventListener("click", () => triggerBuzz("A"));
+    el.buzzB.addEventListener("click", () => triggerBuzz("B"));
+
+    el.btnCorrect.addEventListener("click", () => {
+      if (!state.buzzedTeam) return;
+      if (state.buzzedTeam === "A") state.scoreA += 10;
+      else state.scoreB += 10;
+      playTone("correct");
+      revealAnswer();
+    });
+
+    el.btnWrong.addEventListener("click", () => {
+      if (!state.buzzedTeam) return;
+      if (state.buzzedTeam === "A") state.scoreA -= 5;
+      else state.scoreB -= 5;
+      playTone("wrong");
+      stopTimer();
+      state.buzzedTeam = null;
+      render();
+    });
+
+    el.btnCancelBuzz.addEventListener("click", () => {
+      stopTimer();
+      state.buzzedTeam = null;
+      render();
+    });
+
+    el.btnSoloSubmit.addEventListener("click", () => {
+      const val = el.soloInput.value.trim();
+      if (!val) return;
+      const ans = currentPuzzle().idiom;
+      if (val === ans) {
+        state.scoreSolo += 10;
+        playTone("correct");
+        el.soloFeedback.style.color = "#16a34a";
+        el.soloFeedback.textContent = "🎉 答對了！+10 分";
+        revealAnswer();
+      } else {
+        playTone("wrong");
+        el.soloFeedback.style.color = "#dc2626";
+        el.soloFeedback.textContent = "再想想看喔！可以點下方「💡 提示」";
+      }
+    });
+
+    el.soloInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") el.btnSoloSubmit.click();
+    });
+
+    el.btnHint.addEventListener("click", () => {
+      state.hintLevel = Math.min(2, state.hintLevel + 1);
+      render();
+    });
+
+    el.btnReveal.addEventListener("click", revealAnswer);
+    el.btnPrev.addEventListener("click", () => { if (state.idx > 0) goToQuestion(state.idx - 1); });
+    el.btnNext.addEventListener("click", () => { goToQuestion(state.idx + 1); });
+
+    el.btnMode.addEventListener("click", () => {
+      state.mode = state.mode === "versus" ? "solo" : "versus";
+      el.btnMode.textContent = state.mode === "versus" ? "👥 雙隊搶答" : "👤 單人挑戰";
+      stopTimer();
+      state.buzzedTeam = null;
+      render();
+    });
+
+    el.btnOrder.addEventListener("click", () => resetGame(!state.shuffled));
+
+    el.btnSound.addEventListener("click", () => {
+      state.sound = !state.sound;
+      el.btnSound.textContent = state.sound ? "🔊 音效開" : "🔇 靜音";
+      el.btnSound.classList.toggle("active", state.sound);
+    });
+
+    el.btnReset.addEventListener("click", () => resetGame(state.shuffled));
+    el.btnPlayAgain.addEventListener("click", () => resetGame(false));
+    el.btnPlayShuffle.addEventListener("click", () => resetGame(true));
+
+    // Question Bank Modal
+    function buildBank() {
+      el.bankList.innerHTML = PUZZLES.map((p, idx) => `
+        <button class="list-item" data-jump="${idx}" type="button">
+          <div class="list-item-num">第 ${p.id} 題</div>
+          <div class="list-item-idiom">${p.idiom}</div>
+        </button>
+      `).join("");
+    }
+
+    el.btnBank.addEventListener("click", () => el.bankModal.classList.add("open"));
+    el.btnCloseBank.addEventListener("click", () => el.bankModal.classList.remove("open"));
+    el.bankModal.addEventListener("click", (e) => {
+      if (e.target === el.bankModal) el.bankModal.classList.remove("open");
+      const item = e.target.closest("[data-jump]");
+      if (item) {
+        const targetPuzzleIdx = Number(item.dataset.jump);
+        const orderPos = state.order.indexOf(targetPuzzleIdx);
+        el.bankModal.classList.remove("open");
+        if (orderPos >= 0) goToQuestion(orderPos);
+      }
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === el.soloInput) return;
+      if (el.bankModal.classList.contains("open")) {
+        if (e.key === "Escape") el.bankModal.classList.remove("open");
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === "a") triggerBuzz("A");
+      else if (k === "l") triggerBuzz("B");
+      else if (e.code === "Space") {
+        e.preventDefault();
+        revealAnswer();
+      } else if (e.key === "ArrowRight") {
+        if (state.idx < state.order.length) goToQuestion(state.idx + 1);
+      } else if (e.key === "ArrowLeft") {
+        if (state.idx > 0) goToQuestion(state.idx - 1);
+      }
+    });
+
+    buildBank();
+    render();
+  </script>
+</body>
+</html>
